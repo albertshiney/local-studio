@@ -1,0 +1,13 @@
+# Only the files listed here are published. Chats, uploads, results and logs stay on your Mac.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/server.py
+!/index.html
+!/localstudio
+!/setup.sh
+!/requirements.txt
+!/scroll/
+!/docs/
+.DS_Store

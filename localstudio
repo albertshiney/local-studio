@@ -1,0 +1,19 @@
+#!/bin/zsh
+# ./localstudio        start the page and open it in the browser
+# ./localstudio stop   stop it (also stops a running generation)
+D=${0:A:h}; PORT=${STUDIO_PORT:-4190}; URL=http://127.0.0.1:$PORT; PIDF=$D/server.pid
+up() { curl -s -m 2 -o /dev/null $URL/api/state }
+if [[ "$1" == "stop" ]]; then
+  P=$(cat $PIDF 2>/dev/null)
+  if [[ -n "$P" ]] && ps -p $P -o args= | grep -qF "$D/server.py"; then kill $P && echo "Stopped."; else echo "Not running."; fi
+  rm -f $PIDF; exit
+fi
+if [[ ! -x $D/.venv/bin/python ]]; then echo "Run ./setup.sh first."; exit 1; fi
+if ! up; then
+  STUDIO_PORT=$PORT nohup $D/.venv/bin/python $D/server.py > $D/server.log 2>&1 &!
+  echo $! > $PIDF
+  for i in {1..40}; do up && break; sleep 0.25; done
+  up || { echo "It did not start:"; cat $D/server.log; exit 1; }
+fi
+echo "Local Studio: $URL"
+[[ "$1" == "--no-open" ]] || open $URL

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tern headphones</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#d3d3d4;color:#1b1b1d;font-family:"Avenir Next",Avenir,"Helvetica Neue",sans-serif}
+#track{height:620vh}
+#stage{position:sticky;top:0;height:100vh;overflow:hidden}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* the headphones reach 26% of the video width to each side; the text stays outside that */
+#stage{--half:max(26vw,47.5vh)}
+.say{position:absolute;top:44%;width:calc(50vw - var(--half) - 5.5vw);opacity:0;transform:translateY(calc(-50% + var(--y,0px)));will-change:opacity,transform}
+.l{left:4vw}.r{left:calc(50vw + var(--half) + 1.5vw)}
+h1,h2{margin:0 0 .35em;font-weight:600;letter-spacing:-.025em;line-height:1.04;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,74px)}h2{font-size:clamp(21px,2.3vw,46px)}
+p{margin:0;font-size:clamp(14px,1.15vw,19px);line-height:1.45;color:#3f3f43}
+@media(max-width:900px),(max-aspect-ratio:3/2){.say{left:24px;right:24px;width:auto;top:auto;bottom:7vh;transform:translateY(var(--y,0px))}video{object-fit:contain;background:#d3d3d4}}
+</style>
+</head>
+<body>
+<div id="track"><div id="stage">
+  <video src="headphones.mp4" muted playsinline preload="auto" aria-label="Headphones that open up into their parts as you scroll"></video>
+  <div class="say l" data-in="-1" data-out=".09"><h1>Tern</h1><p>Scroll to take them apart.</p></div>
+  <div class="say r" data-in=".12" data-out=".29"><h2>The cushion</h2><p>Soft foam, and the only part you ever feel.</p></div>
+  <div class="say l" data-in=".32" data-out=".47"><h2>The board</h2><p>It sits right behind the ring, so nothing has to travel far.</p></div>
+  <div class="say r" data-in=".50" data-out=".67"><h2>The copper driver</h2><p>This is the part that makes the sound.</p></div>
+  <div class="say l" data-in=".73" data-out="2"><h2>That is all of it</h2><p>Scroll back up to put them together again.</p></div>
+</div></div>
+<script>
+const video = document.querySelector("video"), says = [...document.querySelectorAll(".say")];
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let now = 0;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+function frame() {
+  const want = clamp(scrollY / (document.documentElement.scrollHeight - innerHeight));
+  now += (want - now) * (calm ? 1 : .14);
+  if (Math.abs(want - now) < .0004) now = want;
+  if (video.duration && !video.seeking) {
+    const t = clamp(now / .8) * 3.7;   // every part has arrived 3.7 seconds into the clip
+    if (Math.abs(video.currentTime - t) > .012) video.currentTime = t;
+  }
+  for (const s of says) {
+    const show = Math.min(clamp((now - s.dataset.in) / .04), clamp((s.dataset.out - now) / .04));
+    s.style.opacity = show;
+    s.style.setProperty("--y", calm ? "0px" : `${(1 - show) * (now < (+s.dataset.in + +s.dataset.out) / 2 ? 24 : -24)}px`);
+  }
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>
